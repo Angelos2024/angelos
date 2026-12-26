@@ -16,7 +16,9 @@
     { url: '../dic/diccionario_eric/diccionario_salmos.json', book: 'Salmos' },
     { url: '../dic/diccionario_eric/diccionario_qohelet.json', book: 'Qohelet' },
     { url: '../dic/diccionario_eric/diccionario_shir_hashirim.json', book: 'Shir Hashirim' },
-    { url: '../dic/diccionario_eric/diccionario_parashot.json', book: 'Parashot' }
+    { url: '../dic/diccionario_eric/diccionario_parashot.json', book: 'Parashot' },
+    { url: '../dic/diccionario_eric/diccionario_Juan.json', book: 'Juan' },
+    { url: '../dic/diccionario_eric/diccionario_trasfondo_nt.json', book: 'Trasfondo hebreo del NT' }
   ];
 
   function normalize(value) {
