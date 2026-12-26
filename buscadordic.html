@@ -5,7 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <title>Diccionario contextual</title>
-  <link rel="stylesheet" href="./stylesdic.css" />
+  <!-- Esta sección no se guarda en caché: siempre se carga la versión publicada más reciente. -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script>
+    // GitHub Pages no deja cambiar los encabezados de caché de una sola página, así que esta página
+    // se vuelve a pedir con una marca de tiempo única (_nc) y después la quita de la dirección.
+    (function () {
+      try {
+        var url = new URL(window.location.href);
+        var marca = Number(url.searchParams.get('_nc') || 0);
+        if (!marca || Math.abs(Date.now() - marca) > 60000) {
+          try {
+            var ref = String(document.referrer || '');
+            if (ref && ref.indexOf('buscadordic.html') === -1) sessionStorage.setItem('buscadordicReferrer', ref);
+            else if (!ref) sessionStorage.removeItem('buscadordicReferrer');
+          } catch (_) {}
+          url.searchParams.set('_nc', String(Date.now()));
+          window.location.replace(url.toString());
+          return;
+        }
+        url.searchParams.delete('_nc');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) {}
+    })();
+    // La hoja de estilos también se pide sin caché.
+    document.write('<link rel="stylesheet" href="./stylesdic.css?v=' + Date.now() + '" />');
+  </script>
+  <noscript><link rel="stylesheet" href="./stylesdic.css" /></noscript>
 </head>
 <body>
   <header class="dic-header">
@@ -331,7 +359,8 @@ const SOURCES = [
     async function loadSources() {
       const loaded = await Promise.all(
         SOURCES.map(async (source) => {
-          const response = await fetch(source.url);
+          // Los archivos del diccionario se piden siempre frescos (sin caché del navegador ni del servidor).
+          const response = await fetch(`${source.url}?v=${Date.now()}`, { cache: 'no-store' });
           if (!response.ok) {
             throw new Error(`No se pudo cargar ${source.url} (HTTP ${response.status})`);
           }
@@ -421,7 +450,9 @@ const SOURCES = [
       } catch (_) {}
 
       try {
-        const referrer = String(document.referrer || '');
+        let savedReferrer = '';
+        try { savedReferrer = sessionStorage.getItem('buscadordicReferrer') || ''; } catch (_) {}
+        const referrer = String(savedReferrer || document.referrer || '');
         if (referrer.includes('/analisis/buscador_comparativo.html')) {
           return './analisis/buscador_comparativo.html';
         }
